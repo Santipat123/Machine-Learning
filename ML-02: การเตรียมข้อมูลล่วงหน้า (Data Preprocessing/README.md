@@ -1,42 +1,38 @@
-# EEG Clustering for Behavior & State Analysis
+# ML-02-Clustering (EEG Clustering)
 
-โปรเจกต์การเรียนรู้แบบไม่มีผู้สอน (Unsupervised Learning) สำหรับจัดกลุ่มข้อมูล **คลื่นไฟฟ้าสมอง (Electroencephalography: EEG)** เพื่อศึกษาความคล้ายคลึงของรูปแบบคลื่นสมองและวิเคราะห์สภาวะหรือพฤติกรรมที่เกี่ยวข้อง โดยครอบคลุมตั้งแต่การเตรียมข้อมูล การปรับสเกลและลดมิติ การจัดกลุ่มด้วย **K-Means** การประเมินผล และการสร้างรายงาน/กราฟประกอบ
+**EEG Clustering** เป็นโปรเจกต์ Python ที่ใช้อัลกอริทึม **K-Means** ในการจัดกลุ่มข้อมูลคลื่นไฟฟ้าสมอง (**Electroencephalography: EEG**) เพื่อวิเคราะห์พฤติกรรมและสภาวะทางอารมณ์/ความเครียด โดยครอบคลุมตั้งแต่การโหลดข้อมูล การทำความสะอาด การปรับสเกล การจัดกลุ่ม การประเมินผล และการลดมิติเพื่อแสดงผล พร้อมบันทึกผลลัพธ์เป็นไฟล์ `.csv` / `.txt` และสร้างกราฟประกอบอัตโนมัติ
 
-## ชุดข้อมูลที่ใช้อ้างอิง (Datasets)
+## การตั้งค่าชุดข้อมูลและการทดลอง (Dataset and Experiment Setup)
 
-* **EEG Dataset (Kaggle):** [samnikolas/eeg-dataset](https://www.kaggle.com/datasets/samnikolas/eeg-dataset)
-* **EEG Emotion and Stress Recognition Dataset (Kaggle):** [freshersstaff/eeg-emotion-and-stress-recognition-dataset](https://www.kaggle.com/datasets/freshersstaff/eeg-emotion-and-stress-recognition-dataset)
+| รายการตั้งค่า | รายละเอียด |
+| :--- | :--- |
+| ชุดข้อมูล (Dataset) | Kaggle EEG Dataset (`samnikolas/eeg-dataset`) และ EEG Emotion and Stress Recognition Dataset (`freshersstaff/eeg-emotion-and-stress-recognition-dataset`) |
+| ไฟล์ข้อมูล | `data/eeg_dataset.csv` ในโฟลเดอร์ `data/` (ใช้คอลัมน์ `arousal` หรือคอลัมน์ป้ายกำกับอื่นเป็นตัวอ้างอิงในการเทียบผล) |
+| รูปแบบสัญญาณ | ข้อมูลคุณลักษณะคลื่นไฟฟ้าสมองแต่ละช่วงเวลา (epoch/sample) ประกอบด้วยคอลัมน์ฟีเจอร์เชิงตัวเลขและคอลัมน์ป้ายกำกับอ้างอิง |
+| การเตรียมข้อมูล (Preprocessing) | แปลงข้อมูลเป็นตัวเลข จัดการค่าสูญหายหรือผิดปกติ (`?`, `NA`, `null`, `NaN`) และตัดคอลัมน์ที่ว่างทั้งหมดออก |
+| การปรับสเกล (Scaling) | Standardization (`(x - mean) / std` ให้ค่าเฉลี่ยเป็น 0 และส่วนเบี่ยงเบนมาตรฐานเป็น 1) |
+| อัลกอริทึม | K-Means (`kmeans_numpy`, `n_clusters=4`, `max_iter=100`, `random_state=42`) |
+| โมเดล / ค่า `k` | `k = 4` (แบ่งกลุ่มพฤติกรรม/สภาวะออกเป็น 4 กลุ่มหลัก สามารถปรับเปลี่ยนค่า `n_clusters` ในโค้ดได้) |
+| การประเมินผล | วัดความเกาะกลุ่มด้วยค่า **Inertia** และความชัดเจนของการแยกกลุ่มด้วย **Silhouette Score** (แบบสุ่มตัวอย่าง `sample_size=2000`) ร่วมกับตารางไขว้ (Crosstab) เทียบกับป้ายกำกับจริง |
+| การแสดงผลกราฟ | กราฟกระจายตัว PCA 2 มิติ (`PC 1` + `PC 2`) แยกสีตามคลัสเตอร์ บันทึกลงไฟล์ `figures/clusters_pca.png` |
 
-## ข้อมูลนำเข้าและขั้นตอนการทำงาน (Input Data & Pipeline)
-
-1. **ข้อมูลนำเข้า (Input Data):** ข้อมูลสัญญาณหรือคุณลักษณะของคลื่นไฟฟ้าสมอง (EEG) ในรูปแบบตาราง `.csv` โดยแต่ละแถวแทนช่วงเวลาหรือตัวอย่างการวัด และคอลัมน์แทนค่าฟีเจอร์เชิงตัวเลข (อาจมีคอลัมน์ป้ายกำกับอ้างอิง เช่น อารมณ์/ความเครียด/เงื่อนไข เพื่อใช้เปรียบเทียบภายหลัง)
-2. **การเตรียมข้อมูล (Preprocessing):** ทำความสะอาดข้อมูล (จัดการค่า `NaN` และ `inf`), คัดเลือกฟีเจอร์เชิงตัวเลข, ปรับสเกลข้อมูลด้วย `StandardScaler` และลดมิติด้วย `PCA`
-3. **กระบวนการเรียนรู้ (Clustering):** ทดลองจัดกลุ่มด้วยอัลกอริทึม K-Means (`k-means++`) ในหลายค่า `k` และเปรียบเทียบการตั้งค่าพารามิเตอร์
-4. **การประเมินผลและบันทึกผล (Evaluation & Export):** วัดผลด้วย **Silhouette Score**, **Inertia**, และ (หากมีป้ายกำกับอ้างอิง) **Purity**, **ARI**, **NMI** พร้อมบันทึกตารางผลลัพธ์ลง `results/` และกราฟลง `figures/`
-
-### ผังงานการทำงาน (Workflow Flowchart)
+## ผังงานการทำงาน (Workflow Flowchart)
 
 ```mermaid
 flowchart TD
-    A[เริ่มต้น: โหลดชุดข้อมูล EEG จาก CSV] --> B[ทำความสะอาดข้อมูล: จัดการ NaN / inf และแยกฟีเจอร์ตัวเลข]
-    B --> C[ปรับสเกลข้อมูลด้วย StandardScaler]
-    C --> D[ลดมิติข้อมูลด้วย PCA]
-    D --> E[ทดลองจัดกลุ่มด้วย K-Means หลายค่า k และพารามิเตอร์]
-    E --> F[ประเมินผล: Silhouette, Inertia และ Purity / ARI / NMI]
-    F --> G[บันทึกตารางผลลัพธ์ .csv และสร้างกราฟ .png]
-    G --> H[วิเคราะห์ลักษณะแต่ละคลัสเตอร์เทียบกับพฤติกรรม/อารมณ์]
+    A[เริ่มต้น: โหลดข้อมูลจาก data/eeg_dataset.csv] --> B[ทำความสะอาดข้อมูล: แปลงเป็นตัวเลขและจัดการค่า NaN]
+    B --> C[ปรับสเกลข้อมูลด้วย Standardization]
+    C --> D[จัดกลุ่มข้อมูลด้วย K-Means k=4]
+    D --> E[คำนวณค่าตัวชี้วัด Inertia และ Silhouette Score]
+    E --> F[บันทึกไฟล์ผลลัพธ์ .csv และ metrics.txt ลง results/]
+    F --> G[ลดมิติด้วย PCA 2D และสร้างกราฟลง figures/clusters_pca.png]
+    G --> H[วิเคราะห์พฤติกรรมและสภาวะของแต่ละคลัสเตอร์]
     H --> I[สิ้นสุด]
 
-eeg-clustering/
-├── eeg_cluster_run.py     # สคริปต์หลักสำหรับรันกระบวนการทั้งหมดตั้งแต่ต้นจนจบ
-├── load_data.py           # โหลดไฟล์ชุดข้อมูล EEG (.csv) และป้ายกำกับอ้างอิง
-├── preprocess.py          # ทำความสะอาดข้อมูล ปรับสเกล และทำ PCA
-├── clustering.py          # จัดกลุ่มด้วย K-Means และทดลองช่วงค่า k
-├── evaluation.py          # คำนวณค่าตัวชี้วัดและสรุปผลการจัดกลุ่ม
-├── plot_results.py        # สร้างและบันทึกกราฟผลลัพธ์ลงโฟลเดอร์ figures/
-├── requirements.txt       # รายการไลบรารี Python ที่ต้องใช้
-├── data/                  # วางไฟล์ชุดข้อมูล EEG (.csv)
-├── results/               # ไฟล์ .csv ที่บันทึกผลลัพธ์และค่าตัวชี้วัด
-├── figures/               # ไฟล์กราฟ .png ที่สร้างขึ้นจากการทดลอง
-└── README.md              # คู่มือการใช้งานและสรุปผลการทดลอง
-
+ML-02 การเตรียมข้อมูลล่วงหน้า (Data Preprocessing)/
+├── k_cluster_run.py      # สคริปต์หลักรวมทุกขั้นตอน (โหลดข้อมูล เตรียมข้อมูล K-Means ประเมินผล และพล็อตกราฟ)
+├── requirements.txt      # รายการไลบรารี Python ที่ต้องใช้
+├── data/                 # โฟลเดอร์เก็บไฟล์ชุดข้อมูลต้นฉบับ (eeg_dataset.csv)
+├── results/              # บันทึก clustered_data.csv, cluster_means.csv, metrics.txt และ label_crosstab.csv
+├── figures/              # บันทึกไฟล์กราฟ clusters_pca.png
+└── README.md             # เอกสารอธิบายวิธีการใช้งานและสรุปผลการทดลอง
