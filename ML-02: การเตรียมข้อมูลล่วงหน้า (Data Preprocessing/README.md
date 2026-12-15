@@ -59,3 +59,12 @@ ML-02 การเตรียมข้อมูลล่วงหน้า (Dat
 - **จุดแข็ง:** มีไปป์ไลน์ครบในไฟล์เดียว (`k_cluster_run.py`) ตั้งแต่โหลดข้อมูล ทำความสะอาด ปรับสเกล จัดกลุ่ม คำนวณตัวชี้วัด ไปจนถึงบันทึกไฟล์ผลลัพธ์และกราฟ PCA 2 มิติอัตโนมัติ
 - **ข้อจำกัด:** ค่า Silhouette (`0.0794`) และตาราง `label_crosstab.csv` ชี้ว่าการจัดกลุ่มเชิงระยะทาง Euclidean บนตัวแปรชุดนี้ยังไม่แยกคลาสป้ายกำกับ `0, 1, 2` ออกจากกันได้ชัดเจนนัก และรวมตัวแปรบริบท (`subject_id`, `session_id`, `age`) เข้าไปคำนวณด้วย
 - **แนวทางพัฒนาต่อ:** คัดเลือกเฉพาะฟีเจอร์สัญญาณและสภาวะ (`eeg_mean`, `eeg_std`, `eeg_max`, `eeg_min`, `valence`, `stress`) ทดลองปรับค่า `k` หรือใช้อัลกอริทึมอื่น เช่น GMM หรือ Agglomerative Clustering แล้วเปรียบเทียบผลเพิ่มเติม
+
+
+## เอกสารอ้างอิง (References)
+
+- Kaggle EEG Dataset (`samnikolas/eeg-dataset`): https://www.kaggle.com/datasets/samnikolas/eeg-dataset
+- Kaggle EEG Emotion & Stress Recognition Dataset (`freshersstaff/eeg-emotion-and-stress-recognition-dataset`): https://www.kaggle.com/datasets/freshersstaff/eeg-emotion-and-stress-recognition-dataset
+- Koelstra, S., et al. (2012). DEAP: A Database for Emotion Analysis; Using Physiological Signals. *IEEE Transactions on Affective Computing*, 3(1), 18–31.
+- MacQueen, J. (1967). Some methods for classification and analysis of multivariate observations. *Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability*, Vol. 1, pp. 281–297.
+- Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. *Journal of Computational and Applied Mathematics*, 20, 53–65.
