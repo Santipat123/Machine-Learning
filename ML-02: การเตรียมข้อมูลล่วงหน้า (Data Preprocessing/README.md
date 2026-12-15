@@ -40,13 +40,4 @@ eeg-clustering/
 ├── figures/               # ไฟล์กราฟ .png ที่สร้างขึ้นจากการทดลอง
 └── README.md              # คู่มือการใช้งานและสรุปผลการทดลอง
 
-python --version
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install --upgrade pip
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 
-.\.venv\Scripts\python.exe eeg_cluster_run.py
-
-data/
-
-.\.venv\Scripts\python.exe eeg_cluster_run.py
