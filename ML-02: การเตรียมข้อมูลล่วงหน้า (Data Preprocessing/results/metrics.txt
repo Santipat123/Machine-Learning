@@ -1,0 +1,3 @@
+n_clusters: 4
+inertia: 14584.4853
+silhouette_approx: 0.0794
