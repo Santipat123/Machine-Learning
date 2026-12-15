@@ -28,7 +28,9 @@ flowchart TD
     F --> G[ลดมิติด้วย PCA 2D และสร้างกราฟลง figures/clusters_pca.png]
     G --> H[วิเคราะห์พฤติกรรมและสภาวะของแต่ละคลัสเตอร์]
     H --> I[สิ้นสุด]
+```
 
+```text
 ML-02 การเตรียมข้อมูลล่วงหน้า (Data Preprocessing)/
 ├── k_cluster_run.py      # สคริปต์หลักรวมทุกขั้นตอน (โหลดข้อมูล เตรียมข้อมูล K-Means ประเมินผล และพล็อตกราฟ)
 ├── requirements.txt      # รายการไลบรารี Python ที่ต้องใช้
@@ -36,3 +38,4 @@ ML-02 การเตรียมข้อมูลล่วงหน้า (Dat
 ├── results/              # บันทึก clustered_data.csv, cluster_means.csv, metrics.txt และ label_crosstab.csv
 ├── figures/              # บันทึกไฟล์กราฟ clusters_pca.png
 └── README.md             # เอกสารอธิบายวิธีการใช้งานและสรุปผลการทดลอง
+```
