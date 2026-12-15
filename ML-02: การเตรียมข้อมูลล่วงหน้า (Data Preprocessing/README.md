@@ -39,3 +39,28 @@ ML-02 การเตรียมข้อมูลล่วงหน้า (Dat
 ├── figures/              # บันทึกไฟล์กราฟ clusters_pca.png
 └── README.md             # เอกสารอธิบายวิธีการใช้งานและสรุปผลการทดลอง
 ```
+## ผลการทดลอง (Experimental Results)
+
+- **ชุดข้อมูลและขนาดข้อมูล:** ข้อมูลคลื่นไฟฟ้าสมอง (EEG) เริ่มต้น `[จำนวนแถว]` ตัวอย่าง และ `[จำนวนฟีเจอร์]` คุณลักษณะ (`([จำนวนแถว], [จำนวนฟีเจอร์])`, ป้ายกำกับอ้างอิง `[ชื่อคอลัมน์ เช่น arousal หรือ ไม่มี]`)
+- **การเตรียมข้อมูลและปรับสเกล:** หลังทำความสะอาดค่าสูญหาย/ค่าไม่จำกัด (`NaN`, `inf`) และปรับสเกลด้วย Standardization (`(x - mean) / std`) ได้เมทริกซ์ฟีเจอร์ขนาด `([จำนวนแถว], [จำนวนฟีเจอร์])` และฉายภาพ 2 มิติด้วย PCA (`([จำนวนแถว], 2)`)
+- **การตั้งค่าโมเดล:** ใช้ขั้นตอนวิธี K-Means Clustering (`kmeans_numpy`) โดยกำหนดจำนวนกลุ่มที่ `k = 4` (`max_iter = 100`, `random_state = 42`)
+
+| ตัวชี้วัด (Metric) | ค่าที่วัดได้ | การแปลผลเบื้องต้น |
+| :--- | :---: | :--- |
+| **Silhouette Score (approx)** | `[ค่าจาก metrics.txt]` | วัดความชัดเจนของการแยกกลุ่มบนตัวอย่างที่สุ่มมา (`sample_size = 2000`) |
+| **Inertia** | `[ค่าจาก metrics.txt]` | ผลรวมระยะทางกำลังสองของข้อมูลไปยังจุดศูนย์กลางกลุ่ม |
+
+*(ดูตารางค่าเฉลี่ยรายกลุ่ม `cluster_means.csv` ตารางเทียบป้ายกำกับ `label_crosstab.csv` และกราฟเพิ่มเติมได้ในโฟลเดอร์ `results/` และ `figures/`)*
+
+## สรุป (Summary)
+
+จากการทดลองใช้ K-Means Clustering จัดกลุ่มข้อมูลคลื่นไฟฟ้าสมอง (EEG) จำนวน `[จำนวนแถว]` ตัวอย่าง หลังทำ Preprocessing และ Standardization ที่ `k = 4` ได้ค่า **Silhouette Score เท่ากับ `[ค่าจาก metrics.txt]`** และ **Inertia เท่ากับ `[ค่าจาก metrics.txt]`** ซึ่งช่วยให้เห็นโครงสร้างการจัดกลุ่มของสัญญาณ EEG เพื่อนำไปวิเคราะห์ความเชื่อมโยงกับพฤติกรรมหรือสภาวะที่ศึกษาได้
+
+- **จุดแข็ง:** มีไปป์ไลน์ครบในไฟล์เดียว (`k_cluster_run.py`) ตั้งแต่โหลดข้อมูล ทำความสะอาด ปรับสเกล จัดกลุ่ม คำนวณตัวชี้วัด ไปจนถึงบันทึกไฟล์ผลลัพธ์และกราฟ PCA 2 มิติอัตโนมัติ
+- **ข้อจำกัด:** K-Means เหมาะกับกลุ่มที่กระจายตัวใกล้เคียงทรงกลมและอิงระยะทาง Euclidean ซึ่งอาจจับความซับซ้อนของสัญญาณ EEG ได้ไม่ครบ และกราฟ PCA 2 มิติแสดงเพียง 2 แกนหลักแรกอาจเห็นการซ้อนทับของบางกลุ่ม
+- **แนวทางพัฒนาต่อ:** ทดลองปรับจำนวนกลุ่ม `k` ทดสอบอัลกอริทึมอื่น (เช่น GMM หรือ Agglomerative Clustering) และวิเคราะห์ค่าเฉลี่ยรายคุณลักษณะใน `results/cluster_means.csv` ร่วมกับ `results/label_crosstab.csv` เพิ่มเติม
+
+## เอกสารอ้างอิง (References)
+
+- Kaggle EEG Dataset: [https://www.kaggle.com/datasets/samnikolas/eeg-dataset](https://www.kaggle.com/datasets/samnikolas/eeg-dataset)
+- Kaggle EEG Emotion and Stress Recognition Dataset: [https://www.kaggle.com/datasets/freshersstaff/eeg-emotion-and-stress-recognition-dataset](https://www.kaggle.com/datasets/freshersstaff/eeg-emotion-and-stress-recognition-dataset)
